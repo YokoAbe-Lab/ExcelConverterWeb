@@ -1,0 +1,27 @@
+# ===== Java / Eclipse / Tomcat =====
+/build/
+/bin/
+/target/
+/out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Logs / temp =====
+*.log
+logs/
+tmp/
+temp/
+
+# ===== Secrets (念のため) =====
+*.key
+*.pem
+*.p12
+*.jks
+.env

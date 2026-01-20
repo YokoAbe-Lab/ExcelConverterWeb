@@ -1,0 +1,646 @@
+/* ========================================
+   Excel Converter Web - Complete Stylesheet
+   履歴_15: 3セクション中央寄せ + 右余白解消 + サイドバー紫統一版
+   ======================================== */
+
+/* ========================================
+   01: CSS変数定義
+   ======================================== */
+:root {
+    /* カラーパレット */
+    --primary: #667eea;
+    --primary-dark: #5568d3;
+    --secondary: #6c757d;
+    --success: #28a745;
+    --danger: #dc3545;
+    --warning: #ffc107;
+    --info: #17a2b8;
+
+    /* 背景色 */
+    --bg: #f4f6fb;
+    --card-bg: #ffffff;
+
+    /* テキスト色 */
+    --text-primary: #2c3e50;
+    --text-secondary: #6c757d;
+
+    /* ボーダー */
+    --border: #dee2e6;
+
+    /* レイアウト */
+    --header-height: 3rem;
+    --sidebar-width: 110px;
+
+    /* ★ここが「中央寄せの全体幅」 */
+    --app-max-width: 1500px;
+
+    /* 右カラム幅 */
+    --action-column-width: 340px;
+
+    /* 影 */
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.10);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.10);
+
+    /* ★中央寄せ用の左右余白（自動計算） */
+    --app-gutter: clamp(0px, calc((100vw - var(--app-max-width)) / 2), 9999px);
+}
+
+/* ========================================
+   02: リセット & 基本設定
+   ======================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text-primary);
+    overflow: hidden; /* 画面全体は固定、スクロールはcontent側 */
+}
+
+/* ========================================
+   03: ヘッダー（全幅 + 中央寄せに合わせて左右パディング調整）
+   ======================================== */
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--header-height);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+
+    /* ★サイドバーが中央寄せになっても、ヘッダー内の表示も揃う */
+    padding-left: calc(var(--app-gutter) + 1rem);
+    padding-right: calc(var(--app-gutter) + 1rem);
+
+    box-shadow: var(--shadow-md);
+    z-index: 1000;
+}
+
+.header h1 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ========================================
+   04: サイドバー（★紫でトップに合わせる + ★全体中央寄せに参加）
+   ======================================== */
+.sidebar {
+    position: fixed;
+    top: var(--header-height);
+
+    /* ★左端固定をやめ、全体の中央寄せ幅の中に配置 */
+    left: var(--app-gutter);
+
+    width: var(--sidebar-width);
+    height: calc(100vh - var(--header-height));
+
+    /* ★ヘッダーと同系統の紫 */
+    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+
+    border-right: 1px solid rgba(255,255,255,0.25);
+    padding: 1rem 0;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+}
+
+/* サイドバーボタン */
+.sidebar nav a,
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    color: #2c3e50;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid rgba(255,255,255,0.55);
+
+    padding: 0.85rem 0.45rem;
+    margin: 0 0.55rem 0.45rem 0.55rem;
+
+    font-size: 0.78rem;
+    border-radius: 0.45rem;
+    text-decoration: none;
+
+    transition: all 0.2s;
+    text-align: center;
+    gap: 0.35rem;
+    line-height: 1.25;
+
+    /* ★長い文字は折り返してOK（「データ変換」など） */
+    white-space: normal;
+    word-break: break-word;
+
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+}
+
+.sidebar nav a:hover,
+.nav-item:hover {
+    background: #ffffff;
+    color: #1f2a44;
+    border-color: rgba(255,255,255,0.85);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+
+.sidebar nav a.active,
+.nav-item.active {
+    background: rgba(20, 25, 45, 0.28);
+    color: #ffffff;
+    border-color: rgba(255,255,255,0.35);
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+}
+
+/* ========================================
+   05: メインコンテンツ（★右余白解消：左右marginで「全体幅」を固定）
+   ======================================== */
+.content {
+    margin-top: var(--header-height);
+
+    /* ★左：中央寄せの開始位置 + サイドバー幅 */
+    margin-left: calc(var(--app-gutter) + var(--sidebar-width));
+
+    /* ★右：中央寄せの終端（＝無駄な右余白を作らない） */
+    margin-right: var(--app-gutter);
+
+    padding: 1rem;
+    height: calc(100vh - var(--header-height));
+    overflow-y: auto;
+    background: var(--bg);
+}
+
+/* content内でさらに中央寄せはしない（＝右のムダ空白を増やさない） */
+.content-wrapper {
+    max-width: none;
+    margin: 0;
+}
+
+/* ========================================
+   06: 2カラム（中央＋右）ダッシュボードグリッド
+   ======================================== */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--action-column-width);
+    gap: 0.9rem;
+    align-items: start;
+    min-height: calc(100vh - 5rem);
+}
+
+/* 左側カラム */
+.main-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+/* 右側カラム */
+.action-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+/* ========================================
+   07: カード共通スタイル
+   ======================================== */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    padding: 1.05rem;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.85rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.card h3 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 0.65rem;
+    color: var(--text-primary);
+}
+
+/* ========================================
+   08: Step 1: ファイル選択
+   ======================================== */
+.drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 0.45rem;
+    padding: 2rem;
+    text-align: center;
+    background: #f8f9fa;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.drop-zone:hover {
+    border-color: var(--primary);
+    background: #f0f4ff;
+}
+
+.drop-zone p {
+    margin: 0.5rem 0;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+}
+
+.drop-zone-subtitle {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+#fileInfo {
+    padding: 1rem;
+    background: #f0f4ff;
+    border: 1px solid var(--primary);
+    border-radius: 0.45rem;
+    margin-top: 1rem;
+}
+
+#fileInfo p {
+    margin: 0.4rem 0;
+    font-size: 0.88rem;
+}
+
+/* ========================================
+   09: Step 2: オプション設定
+   ======================================== */
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.options-grid label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    padding: 0.45rem;
+    border-radius: 0.35rem;
+    transition: background 0.2s;
+}
+
+.options-grid label:hover {
+    background: #f8f9fa;
+}
+
+.options-grid input[type="checkbox"] {
+    width: 1.2rem;
+    height: 1.2rem;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.options-grid span {
+    font-size: 0.88rem;
+    color: var(--text-primary);
+}
+
+/* ========================================
+   10: 詳細オプション折りたたみ
+   ======================================== */
+.toggle-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem;
+    margin-top: 1rem;
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.toggle-header:hover {
+    background: #E2E8F0;
+}
+
+.toggle-header span {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.88rem;
+}
+
+.toggle-icon {
+    font-size: 0.95rem;
+    transition: transform 0.2s;
+}
+
+.details-content {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+}
+
+.detail-section {
+    margin-bottom: 1.5rem;
+}
+
+.detail-section:last-child {
+    margin-bottom: 0;
+}
+
+.detail-section h3 {
+    font-size: 0.92rem;
+    margin-bottom: 0.85rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.72rem;
+    border-radius: 0.35rem;
+    font-weight: 700;
+}
+
+/* ルールアイテム */
+.rule-item,
+.replacement-item {
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+    margin-bottom: 0.55rem;
+}
+
+.rule-item select,
+.replacement-item input {
+    flex: 1;
+    padding: 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    font-size: 0.85rem;
+    background: #fff;
+    transition: border-color 0.2s;
+}
+
+.rule-item select:focus,
+.replacement-item input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.replacement-item span {
+    color: var(--text-secondary);
+    font-weight: 800;
+    font-size: 0.95rem;
+}
+
+/* ========================================
+   11: 右側カード（Step 3 / プリセット）ボタン統一
+   ======================================== */
+.action-buttons,
+.preset-buttons {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    padding: 0.9rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.action-buttons h3,
+.preset-buttons h3 {
+    font-size: 0.92rem;
+    margin-bottom: 0.7rem;
+    color: var(--text-primary);
+    font-weight: 800;
+}
+
+/* ★右カラムのボタン：全て同じサイズで並ぶ */
+.action-buttons button,
+.preset-buttons button {
+    width: 100%;
+    margin-bottom: 0.45rem;
+
+    padding: 0.9rem 0.5rem;
+    font-size: 0.82rem;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+
+    line-height: 1.2;
+    min-height: 3.2rem;
+}
+
+.action-buttons button:last-of-type,
+.preset-buttons button:last-child {
+    margin-bottom: 0;
+}
+
+/* ========================================
+   12: 履歴セクション
+   ======================================== */
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem;
+    background: #f8f9fa;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    transition: all 0.2s;
+}
+
+.history-item:hover {
+    background: #f0f4ff;
+    border-color: var(--primary);
+    transform: translateX(4px);
+}
+
+.history-file {
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.history-date {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+/* ========================================
+   13: ボタン
+   ======================================== */
+.btn {
+    display: inline-block;
+    padding: 0.55rem 1.05rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+/* ボタンサイズ */
+.btn-sm {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.78rem;
+}
+
+/* ボタンカラー */
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+
+.btn-secondary { background: var(--secondary); color: #fff; }
+.btn-secondary:hover { background: #5a6268; }
+
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #218838; }
+
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #c82333; }
+
+.btn-warning { background: var(--warning); color: #212529; }
+.btn-warning:hover { background: #e0a800; }
+
+.btn-info { background: var(--info); color: #fff; }
+.btn-info:hover { background: #138496; }
+
+/* ========================================
+   14: トースト通知
+   ======================================== */
+.toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: #2c3e50;
+    color: #fff;
+    padding: 0.85rem 1.55rem;
+    border-radius: 0.45rem;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 2000;
+    font-size: 0.88rem;
+}
+
+.toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* ========================================
+   15: スクロールバー
+   ======================================== */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+
+/* ========================================
+   16: レスポンシブ対応（タブレット）
+   ======================================== */
+@media (max-width: 768px) {
+    :root {
+        --sidebar-width: 60px;
+        --action-column-width: 1fr;
+        --app-max-width: 100vw; /* ★狭い時は全幅 */
+    }
+
+    body { font-size: 12px; }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr; /* 右カラムを下へ */
+    }
+
+    .action-column {
+        order: -1;
+    }
+}
+
+/* ========================================
+   17: 印刷スタイル（★01～連番の一部：ここは17番）
+   ======================================== */
+@media print {
+    .sidebar,
+    .header,
+    .action-buttons,
+    .preset-buttons,
+    .toast {
+        display: none !important;
+    }
+
+    body {
+        overflow: visible;
+        background: #fff;
+    }
+
+    .content {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .card {
+        page-break-inside: avoid;
+    }
+}

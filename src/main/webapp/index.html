@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Converter Web</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 履歴_12: 100%表示最適化版 + 右カラム追加 */
+        :root {
+            --sidebar-width: 110px;
+        }
+        
+        body {
+            font-size: 13px;
+        }
+        
+        /* サイドバー：暗い背景 + 白文字 */
+        .sidebar {
+            background: #1E293B;
+            width: var(--sidebar-width);
+        }
+        
+        .nav-item {
+            color: white;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 0.5rem 0.6rem;
+            margin-bottom: 0.3rem;
+            font-size: 0.8rem;
+            border-radius: 0.3rem;
+            transition: all 0.2s;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* メインコンテンツ：2カラムグリッド */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 200px;
+            gap: 0.8rem;
+            height: calc(100vh - 3rem);
+            overflow-y: auto;
+        }
+        
+        /* 左側：メインコンテンツ */
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        
+        /* 右側：アクションカード */
+        .action-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        
+        /* 変換実行カード */
+        .action-buttons {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.4rem;
+            padding: 0.8rem;
+        }
+        
+        .action-buttons h3 {
+            font-size: 0.9rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-primary);
+        }
+        
+        .action-buttons button {
+            width: 100%;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+        }
+        
+        /* プリセットカード */
+        .preset-buttons {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.4rem;
+            padding: 0.8rem;
+        }
+        
+        .preset-buttons h3 {
+            font-size: 0.9rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-primary);
+        }
+        
+        .preset-buttons button {
+            width: 100%;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- ヘッダー：固定 -->
+    <header class="header">
+        <h1>📊 Excel Converter Web</h1>
+    </header>
+    
+    <!-- サイドバー：固定 -->
+    <div class="sidebar">
+        <nav>
+            <a href="index.html" class="nav-item active">📊 データ変換</a>
+            <a href="analysis.jsp" class="nav-item">📈 分析</a>
+            <a href="log-view.jsp" class="nav-item">📋 ログ管理</a>
+            <a href="upload-csv.jsp" class="nav-item">📁 CSV取込</a>
+            <a href="#" class="nav-item" onclick="alert('設定機能は実装中です'); return false;">⚙️ 設定</a>
+        </nav>
+    </div>
+    
+    <!-- メインコンテンツ -->
+    <div class="content">
+        <div class="content-wrapper" style="max-width: 900px;">
+            
+            <!-- 2カラムグリッド -->
+            <div class="dashboard-grid">
+                
+                <!-- 左側：メインカラム -->
+                <div class="main-column">
+                    
+                    <!-- Step 1: ファイル選択 -->
+                    <div class="card file-card">
+                        <h2>Step 1: ファイル選択</h2>
+                        <div class="drop-zone" id="dropZone">
+                            <p>📁 ここにファイルをドラッグ&ドロップ</p>
+                            <p class="drop-zone-subtitle">または</p>
+                            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">ファイルを選択</button>
+                            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display: none;">
+                        </div>
+                        <div id="fileInfo" style="display: none;">
+                            <p><strong>ファイル名:</strong> <span id="fileName"></span></p>
+                            <p><strong>サイズ:</strong> <span id="fileSize"></span></p>
+                            <button class="btn btn-danger" onclick="removeFile()">✖ ファイルを削除</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: オプション設定 -->
+                    <div class="card options-card">
+                        <h2>Step 2: オプション設定</h2>
+                        <div class="options-grid">
+                            <label>
+                                <input type="checkbox" id="headerRow" checked>
+                                <span>先頭行をヘッダーとして扱う</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" id="skipEmpty" checked>
+                                <span>空行をスキップ</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" id="unifyDate">
+                                <span>日付形式を統一</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" id="autoEncoding" checked>
+                                <span>文字コード自動判定</span>
+                            </label>
+                        </div>
+                        
+                        <div class="toggle-header" onclick="toggleDetails(event)">
+                            <span>📋 詳細オプション</span>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        
+                        <div class="details-content">
+                            <div class="detail-section">
+                                <h3>データ変換ルール <span class="badge">最大3件</span></h3>
+                                <div id="rulesContainer"></div>
+                                <button class="btn btn-secondary btn-sm" onclick="addRule()">+ ルール追加</button>
+                            </div>
+                            
+                            <div class="detail-section">
+                                <h3>全データ置換</h3>
+                                <div id="replacementsContainer"></div>
+                                <button class="btn btn-secondary btn-sm" onclick="addReplacement()">+ 置換追加</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 履歴セクション -->
+                    <div class="card history-card">
+                        <h2>📜 最近の変換履歴</h2>
+                        <div class="history-list">
+                            <div class="history-item">
+                                <span class="history-file">sample_data.csv → sample_data.xlsx</span>
+                                <span class="history-date">2026-01-17 14:32</span>
+                            </div>
+                            <div class="history-item">
+                                <span class="history-file">logs_2026.csv → logs_2026.xlsx</span>
+                                <span class="history-date">2026-01-17 13:15</span>
+                            </div>
+                            <div class="history-item">
+                                <span class="history-file">data_export.csv → data_export.xlsx</span>
+                                <span class="history-date">2026-01-16 18:45</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <!-- 右側：アクションカラム -->
+                <div class="action-column">
+                    
+                    <!-- Step 3: 変換実行 -->
+                    <div class="action-buttons">
+                        <h3>Step 3: 変換実行</h3>
+                        <button class="btn btn-success" onclick="convertFile()">🔄 変換</button>
+                        <button class="btn btn-info" onclick="previewFile()">👁 プレビュー</button>
+                        <button class="btn btn-warning" onclick="resetForm()">🔄 リセット</button>
+                        
+                        <div id="progressContainer" style="display: none; margin-top: 0.8rem;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- プリセット -->
+                    <div class="preset-buttons">
+                        <h3>💾 プリセット</h3>
+                        <button class="btn btn-primary" onclick="savePreset()">💾 保存</button>
+                        <button class="btn btn-secondary" onclick="loadPreset()">📂 読込</button>
+                        <button class="btn btn-secondary" onclick="resetToDefault()">🔄 既定に戻す</button>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- トースト通知 -->
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+    
+    <script>
+        // ファイルドロップ処理
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--primary)';
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.borderColor = 'var(--border)';
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--border)';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = (file.size / 1024).toFixed(2) + ' KB';
+            document.getElementById('fileInfo').style.display = 'block';
+            document.getElementById('dropZone').style.display = 'none';
+            showToast('✓ ファイルが選択されました');
+        }
+        
+        function removeFile() {
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('dropZone').style.display = 'block';
+            fileInput.value = '';
+            showToast('ファイルが削除されました');
+        }
+        
+        // 詳細オプション表示切替
+        function toggleDetails(event) {
+            const header = event.currentTarget;
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.toggle-icon');
+            
+            if (content.style.display === 'none' || !content.style.display) {
+                content.style.display = 'block';
+                icon.textContent = '▲';
+            } else {
+                content.style.display = 'none';
+                icon.textContent = '▼';
+            }
+        }
+        
+        // ルール追加
+        let ruleCount = 0;
+        function addRule() {
+            if (ruleCount >= 3) {
+                showToast('⚠ ルールは最大3件までです');
+                return;
+            }
+            
+            const container = document.getElementById('rulesContainer');
+            const ruleDiv = document.createElement('div');
+            ruleDiv.className = 'rule-item';
+            ruleDiv.innerHTML = `
+                <select>
+                    <option>項目選択</option>
+                    <option>日付</option>
+                    <option>金額</option>
+                    <option>テキスト</option>
+                </select>
+                <select>
+                    <option>現在の形式</option>
+                    <option>YYYY/MM/DD</option>
+                    <option>MM/DD/YYYY</option>
+                    <option>カンマ区切り</option>
+                </select>
+                <select>
+                    <option>変換後の形式</option>
+                    <option>YYYY-MM-DD</option>
+                    <option>DD/MM/YYYY</option>
+                    <option>ピリオド区切り</option>
+                </select>
+                <button class="btn btn-danger btn-sm" onclick="removeRule(this)">✖</button>
+            `;
+            container.appendChild(ruleDiv);
+            ruleCount++;
+        }
+        
+        function removeRule(btn) {
+            btn.parentElement.remove();
+            ruleCount--;
+        }
+        
+        // 置換追加
+        function addReplacement() {
+            const container = document.getElementById('replacementsContainer');
+            const replDiv = document.createElement('div');
+            replDiv.className = 'replacement-item';
+            replDiv.innerHTML = `
+                <input type="text" placeholder="置換前のテキスト">
+                <span>→</span>
+                <input type="text" placeholder="置換後のテキスト">
+                <button class="btn btn-danger btn-sm" onclick="removeReplacement(this)">✖</button>
+            `;
+            container.appendChild(replDiv);
+        }
+        
+        function removeReplacement(btn) {
+            btn.parentElement.remove();
+        }
+        
+        // 変換処理
+        function convertFile() {
+            const fileName = document.getElementById('fileName').textContent;
+            if (!fileName) {
+                showToast('⚠ ファイルを選択してください');
+                return;
+            }
+            
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            
+            progressContainer.style.display = 'block';
+            progressFill.style.width = '0%';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressFill.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        progressContainer.style.display = 'none';
+                        showToast('✓ 変換が完了しました');
+                    }, 500);
+                }
+            }, 200);
+        }
+        
+        function previewFile() {
+            const fileName = document.getElementById('fileName').textContent;
+            if (!fileName) {
+                showToast('⚠ ファイルを選択してください');
+                return;
+            }
+            showToast('👁 プレビューを表示します');
+        }
+        
+        function resetForm() {
+            removeFile();
+            document.getElementById('headerRow').checked = true;
+            document.getElementById('skipEmpty').checked = true;
+            document.getElementById('unifyDate').checked = false;
+            document.getElementById('autoEncoding').checked = true;
+            document.getElementById('rulesContainer').innerHTML = '';
+            document.getElementById('replacementsContainer').innerHTML = '';
+            ruleCount = 0;
+            showToast('🔄 フォームがリセットされました');
+        }
+        
+        // プリセット機能
+        function savePreset() {
+            showToast('💾 プリセットを保存しました');
+        }
+        
+        function loadPreset() {
+            showToast('📂 プリセットを読み込みました');
+        }
+        
+        function resetToDefault() {
+            resetForm();
+            showToast('🔄 既定設定に戻しました');
+        }
+        
+        // トースト通知
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 初期化
+        document.addEventListener('DOMContentLoaded', () => {
+            addRule();
+            addReplacement();
+        });
+    </script>
+</body>
+</html>
